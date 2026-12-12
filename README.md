@@ -1,7 +1,29 @@
 # ScreenC4
 
-CleanShot X 風のスクリーンショット / 画面収録ツール（macOS 15 以降, Swift + AppKit + ScreenCaptureKit）。
-メニューバー常駐アプリです。
+CleanShot X 風のスクリーンショット / 画面収録ツール（macOS 15 以降, **Rust** + AppKit + ScreenCaptureKit）。
+メニューバー常駐アプリです。[objc2](https://github.com/madsmtm/objc2) で AppKit / ScreenCaptureKit / Vision / AVFoundation を直接呼び出しています。
+
+## インストール（Homebrew）
+
+このリポジトリ自体が Homebrew の tap になっています。private リポジトリなので、GitHub に SSH で接続できる環境で実行してください。
+
+```bash
+brew tap kustomape/screenc4 git@github.com:KustomApe/screenC4.git
+brew install kustomape/screenc4/screenc4
+```
+
+ソースからビルドされ（Rust は Homebrew が用意します）、`$(brew --prefix)/opt/screenc4/ScreenC4.app` に入ります。
+
+```bash
+screenc4                 # 起動
+screenc4 image.png       # 画像を注釈エディタで開く
+ln -sf "$(brew --prefix)/opt/screenc4/ScreenC4.app" ~/Applications/   # Spotlight / Launchpad から開けるようにする
+```
+
+更新は `brew update && brew upgrade screenc4`、最新の master を使うなら `brew install --HEAD kustomape/screenc4/screenc4`。
+
+初回起動時に「画面収録」の権限を求められます。**システム設定 › プライバシーとセキュリティ › 画面収録とシステムオーディオ録音** で ScreenC4 を許可し、アプリを再起動してください。
+（アドホック署名のため、アップデート後は権限の再許可が必要になる場合があります。）
 
 ## 機能
 
@@ -25,14 +47,47 @@ CleanShot X 風のスクリーンショット / 画面収録ツール（macOS 15
 - 画像ファイル / クリップボード画像を開いて注釈
 - 設定: キャプチャ後の動作（オーバーレイ/コピー/自動保存/効果音）、保存先、PNG/JPEG、ウィンドウの影、収録 fps・カーソル、ログイン時起動
 
-## ビルド
+設定は Swift 版と同じキー・同じバンドル ID（`app.screenc4.ScreenC4`）で保存されるので、そのまま引き継がれます。
+
+## 開発
 
 ```bash
-./scripts/build-app.sh          # → build/ScreenC4.app
+cargo test                      # つなぎ合わせ・注釈・ショートカット保存形式などのテスト
+cargo clippy
+./scripts/build-app.sh          # → build/ScreenC4.app（アドホック署名）
 open build/ScreenC4.app
 ```
 
-初回起動時に「画面収録」の権限を求められます。システム設定 › プライバシーとセキュリティ › 画面収録 で ScreenC4 を許可し、アプリを再起動してください。
-（アドホック署名のため、再ビルドすると権限の再許可が必要になる場合があります。）
+開発用のオプション（`build/ScreenC4.app/Contents/MacOS/ScreenC4` または `target/release/screenc4` に渡す）:
 
-`/Applications` にコピーして使うのがおすすめです。
+| オプション | 内容 |
+|---|---|
+| `--snapshot <画像> <出力先>` | 注釈エディタ・設定画面・クイックアクセスを描画して PNG を書き出す |
+| `--ocr <画像>` | テキスト認識の結果を出力 |
+| `--gif <動画>` | GIF 書き出しを試す |
+| `--capture-test <出力先>` | 全画面とウィンドウのキャプチャを試す（画面収録の権限が必要） |
+
+### リリース
+
+```bash
+./scripts/release.sh 0.2.0      # Cargo.toml と Formula のバージョンを上げてタグを作成
+git push && git push origin v0.2.0
+```
+
+### 構成
+
+| ファイル | 内容 |
+|---|---|
+| `src/main.rs` | アプリの起動、メインメニュー |
+| `src/menubar.rs` | メニューバーのアイコンとメニュー |
+| `src/hotkeys.rs` | Carbon のグローバルショートカット |
+| `src/coordinator.rs` | キャプチャ操作の流れ |
+| `src/capture.rs` | ScreenCaptureKit でのスクリーンショット |
+| `src/selection.rs` | 範囲 / ウィンドウ選択オーバーレイ |
+| `src/recorder.rs` | 画面収録（SCRecordingOutput） |
+| `src/scroll.rs`, `src/stitcher.rs` | スクロールキャプチャと画像のつなぎ合わせ |
+| `src/editor.rs`, `src/annotation.rs` | 注釈エディタ |
+| `src/quick_access.rs`, `src/pin.rs`, `src/toast.rs` | クイックアクセス、ピン留め、通知 |
+| `src/gif.rs`, `src/ocr.rs` | GIF 書き出し、テキスト認識 |
+| `src/settings.rs`, `src/settings_window.rs` | 設定と設定画面 |
+| `Formula/screenc4.rb` | Homebrew Formula |

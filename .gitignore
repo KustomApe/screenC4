@@ -1,5 +1,4 @@
-.build/
-build/
-.swiftpm/
-*.xcodeproj/
+/target/
+/build/
+/dist/
 .DS_Store
