@@ -6,17 +6,18 @@
 
 ## Homebrew
 
-This repository is its own tap. `Formula/screenc4.rb` clones the tagged commit over SSH, builds with `scripts/build-app.sh` (Homebrew provides Rust as a build dependency), installs `ScreenC4.app` into the keg and adds a `screenc4` launcher to `bin`. `brew install --HEAD` builds `master` instead.
+This repository is its own tap. `Formula/screenc4.rb` clones the tagged commit over HTTPS, builds with `scripts/build-app.sh` (Homebrew provides Rust as a build dependency), installs `ScreenC4.app` into the keg and adds a `screenc4` launcher to `bin`. `brew install --HEAD` builds `master` instead.
 
 ```sh
-brew tap kustomape/screenc4 git@github.com:KustomApe/screenC4.git
+brew tap kustomape/screenc4 https://github.com/KustomApe/screenC4
+brew trust kustomape/screenc4
 brew install kustomape/screenc4/screenc4
 brew test kustomape/screenc4/screenc4
 ```
 
-To try formula changes before pushing, tap the working copy under another name: `brew tap kustomape/screenc4-dev /path/to/screenC4`, then `brew install kustomape/screenc4-dev/screenc4`.
+To try formula changes before pushing, tap the working copy under another name: `brew tap kustomape/screenc4-dev /path/to/screenC4` and `brew trust kustomape/screenc4-dev`, then `brew install kustomape/screenc4-dev/screenc4`.
 
-While the repository is private, the formula works only where git can reach GitHub over SSH. Making the repository public would allow an HTTPS URL, prebuilt release ZIPs and a cask in [`KustomApe/homebrew-tap`](https://github.com/KustomApe/homebrew-tap), as the other tools do.
+The repository is public, so no GitHub credentials are needed to install. Prebuilt release ZIPs and a cask in [`KustomApe/homebrew-tap`](https://github.com/KustomApe/homebrew-tap), as the other tools have, aren't set up yet.
 
 ## Signing
 
