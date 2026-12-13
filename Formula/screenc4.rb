@@ -1,14 +1,13 @@
 # ScreenC4 の Homebrew Formula（このリポジトリ自体を tap として使う）
 #
-#   brew tap kustomape/screenc4 git@github.com:KustomApe/screenC4.git
+#   brew tap kustomape/screenc4 https://github.com/KustomApe/screenC4
+#   brew trust kustomape/screenc4
 #   brew install kustomape/screenc4/screenc4
-#
-# リポジトリが private なので、取得には GitHub に SSH で接続できる必要があります。
 class Screenc4 < Formula
   desc "CleanShot-style screenshot and screen recording tool for the macOS menu bar"
   homepage "https://github.com/KustomApe/screenC4"
-  url "git@github.com:KustomApe/screenC4.git", using: :git, tag: "v0.1.0"
-  head "git@github.com:KustomApe/screenC4.git", using: :git, branch: "master"
+  url "https://github.com/KustomApe/screenC4.git", using: :git, tag: "v0.1.0"
+  head "https://github.com/KustomApe/screenC4.git", using: :git, branch: "master"
 
   depends_on "rust" => :build
   depends_on macos: :sequoia
