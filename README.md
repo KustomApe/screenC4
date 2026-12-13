@@ -30,7 +30,9 @@ brew trust kustomape/screenc4
 brew install kustomape/screenc4/screenc4     # ソースからビルド (screenc4 コマンドも入ります)
 ```
 
-Homebrew 7 以降は公式以外の tap を `brew trust` で信頼するまで読み込みません。macOS 15 Sequoia 以降が必要です。アプリは `$(brew --prefix)/opt/screenc4/ScreenC4.app` に入り、`screenc4` で起動、`screenc4 画像.png` で画像を注釈エディタで開けます。Spotlight から開くには `ln -sf "$(brew --prefix)/opt/screenc4/ScreenC4.app" ~/Applications/` を実行してください。
+Homebrew 7 以降は公式以外の tap を `brew trust` で信頼するまで読み込みません。ビルドに使う Rust も Homebrew が入れます。更新は `brew update && brew upgrade screenc4` です。macOS 15 Sequoia 以降が必要です。アプリは `$(brew --prefix)/opt/screenc4/ScreenC4.app` に入り、`screenc4` で起動、`screenc4 画像.png` で画像を注釈エディタで開けます。Spotlight から開くには `ln -sf "$(brew --prefix)/opt/screenc4/ScreenC4.app" ~/Applications/` を実行してください。
+
+以前 SSH の URL (`git@github.com:KustomApe/screenC4.git`) で tap した場合は、`brew tap` が `remote mismatch` で止まります。`brew tap --custom-remote kustomape/screenc4 https://github.com/KustomApe/screenC4` で HTTPS に切り替えてください。
 
 > 初回起動時に **システム設定 › プライバシーとセキュリティ › 画面収録とシステムオーディオ録音** で ScreenC4 を許可し、アプリを再起動してください。アドホック署名のため、`brew upgrade` の後は許可し直しが必要になることがあります ([リリース](./docs/releasing.md))。
 
