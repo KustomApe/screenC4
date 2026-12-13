@@ -151,6 +151,10 @@ pub fn export_sync(video: &Path, requested_fps: u32, max_width: u32) -> Result<P
     Ok(out)
 }
 
+fn as_cf(d: &NSDictionary<NSString, AnyObject>) -> &CFDictionary {
+    bridge(d)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -162,8 +166,4 @@ mod tests {
         assert_eq!(n, 1200);
         assert!((fps - 6.0).abs() < 1e-9);
     }
-}
-
-fn as_cf(d: &NSDictionary<NSString, AnyObject>) -> &CFDictionary {
-    bridge(d)
 }
